@@ -1,40 +1,42 @@
 # MMGMT 722 Assignment 4 — J&J Market Express
 
-This project examines order readiness, cancellations, and customer complaints for J&J Market Express, an online grocery service operating at five stores. The data covers September 7 to November 1, 2026.
-
-The assignment asks where delays occur, whether failures can be predicted while orders are still in progress, and what customers say about the service.
+This project examines delays, cancellations and customer complaints at five J&J Market Express stores from September 7 to November 1, 2026. Across the five stores, 3,521 of the 37,733 non-cancelled orders with valid ready and promised times were ready late (9.33%).
 
 ## Files
 
-| File | Purpose |
+| File | Contents |
 | --- | --- |
-| `Assignment4_Jingshu_Fu.ipynb` | Notebook for the assignment analysis. Currently initialized with a title and an empty code cell. |
-| `jj_market_express.duckdb` | Local DuckDB database supplied for the assignment. |
-| `MMGMT722_Assignment4.pdf` | Assignment instructions and grading requirements. |
+| [Assignment4_Jingshu_Fu.ipynb](Assignment4_Jingshu_Fu.ipynb) | Completed analysis for Parts 1–4, including SQL queries, dashboard charts, model results and the AI appendix. |
+| [jj_market_express.duckdb](jj_market_express.duckdb) | Original database with the six source tables. The notebook uses this file to reproduce the analysis. |
+| [jj_market_express_clean.duckdb](jj_market_express_clean.duckdb) | Standalone database with the source tables and the saved `orders_clean`, `orders_context` and `order_snapshots` views. |
+| [MMGMT722_Assignment4.pdf](MMGMT722_Assignment4.pdf) | The instructor’s assignment brief and grading requirements. |
 
-## Planned analysis
+## Analysis overview
 
-1. **Explore and prepare the data with SQL.** Inspect tables and joins, check timestamp consistency, and create `orders_clean` and `orders_context`.
-2. **Build the store dashboard.** Use Plotly Express to show the Elmsford store's position at 7:00 p.m. on October 10, 2026, then write a short operational memo.
-3. **Predict outcomes for open orders.** Build snapshots at five-minute intervals, compare logistic regression and a tree-based model with a baseline, and predict remaining time until pickup.
-4. **Analyze customer reviews.** Fine-tune DistilBERT to classify complaint reasons, compare it with a sentiment model, and examine complaint patterns across stores.
+1. **Clean the order data.** I checked unmatched store IDs, duplicate orders and inconsistent timestamps in SQL. The cleaned data contains 40,212 distinct orders. I then matched each order to staffing and weather at the time it was placed.
+2. **Reconstruct the Elmsford dashboard.** I used Plotly Express to compare waits on October 10 with the previous four Saturdays and to track arrivals, open orders and staffing. At 7 p.m., 27 orders were open and three were already overdue. The memo sets out what the shift lead could do in the next 30 minutes.
+3. **Predict outcomes for open orders.** I used five-minute snapshots to compare logistic regression and a decision tree with a simple baseline. I also estimated the time remaining until pickup and tested both tasks on orders from the final two weeks.
+4. **Analyze customer reviews.** I fine-tuned DistilBERT to identify complaint reasons, compared its predictions with a sentiment model and used it to classify the 602 uncoded reviews. I then compared complaints across stores with their late-order counts and rates.
 
-Parts 2–4 must use only information available at the relevant observation or prediction time.
+## Reproduce the analysis or inspect the results
 
-## Working with the database
+To reproduce the analysis, open the notebook from the repository root and run the cells in order using a local copy of `jj_market_express.duckdb`. Part 1 creates `orders_clean` and `orders_context`. Part 3 creates `order_snapshots`. DuckDB saves these views in the local database.
 
-Run the notebook from this repository's root folder so that relative file paths resolve correctly. Connect to the local database from Python with `duckdb`.
+To inspect the finished views directly, open `jj_market_express_clean.duckdb` from the repository root. This example returns the number of cleaned orders and five-minute snapshots.
 
 ```python
 import duckdb
 
-connection = duckdb.connect("jj_market_express.duckdb")
-connection.sql("SHOW TABLES").show()
-connection.close()
+with duckdb.connect("jj_market_express_clean.duckdb", read_only=True) as con:
+    print(con.execute("""
+        SELECT
+            (SELECT COUNT(*) FROM orders_clean) AS orders,
+            (SELECT COUNT(*) FROM order_snapshots) AS snapshots
+    """).fetchone())
 ```
 
-Tables and views created in this database are saved in the local `.duckdb` file. Follow the assignment instructions when preparing and querying the data.
+The expected result is `(40212, 194512)`.
 
 ## Submission
 
-The final submission includes code in this GitHub repository with a commit history showing the work, and a PDF report organized by part and question. The report must end with an AI-use appendix describing the tools used, issues identified in their answers, and how the code and results were verified.
+The notebook and its commit history are in this repository. The separate PDF report presents the answers, charts and shift memo by part and question, with the AI appendix at the end.
