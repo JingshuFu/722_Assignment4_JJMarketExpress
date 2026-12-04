@@ -6,6 +6,7 @@ This project examines delays, cancellations and customer complaints at five J&J 
 
 | File | Contents |
 | --- | --- |
+| [Final report (PDF)](Assignment4_Jingshu_Fu_Report.pdf) | Answers for Parts 1–4, charts, the shift memo and the AI appendix. |
 | [Assignment4_Jingshu_Fu.ipynb](Assignment4_Jingshu_Fu.ipynb) | Completed analysis for Parts 1–4, including SQL queries, dashboard charts, model results and the AI appendix. |
 | [jj_market_express.duckdb](jj_market_express.duckdb) | Original database with the six source tables. The notebook uses this file to reproduce the analysis. |
 | [jj_market_express_clean.duckdb](jj_market_express_clean.duckdb) | Standalone database with the source tables and the saved `orders_clean`, `orders_context` and `order_snapshots` views. |
